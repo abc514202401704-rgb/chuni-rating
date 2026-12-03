@@ -1,0 +1,12 @@
+# 個人資料：每個人自己電腦上的成績、歷史紀錄、設定，不要放上 GitHub
+data/latest_scores.json
+data/history.json
+data/settings.json
+
+# Python 自動產生的暫存檔
+__pycache__/
+*.pyc
+
+# 準備上傳用的資料夾（tools/prepare_upload.py 產生）
+github_upload/
+.claude/

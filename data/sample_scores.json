@@ -1,0 +1,357 @@
+{
+ "player": "範例玩家",
+ "exported_at": "2026-10-19T13:56:06",
+ "source": "sample (screenshot, X-VERSE-X)",
+ "scores": [
+  {
+   "title": "Parousia",
+   "diff": "ULT",
+   "score": 1007576,
+   "lamp": "FC",
+   "screenshot_const": 15.1
+  },
+  {
+   "title": "Blackmagik Blazing",
+   "diff": "MAS",
+   "score": 1007804,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "旅星に渇く",
+   "diff": "MAS",
+   "score": 1007882,
+   "lamp": "",
+   "screenshot_const": 14.9
+  },
+  {
+   "title": "ヒュブリスの頂に聳えるのは",
+   "diff": "MAS",
+   "score": 1007286,
+   "lamp": "",
+   "screenshot_const": 14.9
+  },
+  {
+   "title": "Paqqin",
+   "diff": "MAS",
+   "score": 1008040,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "χρόνος",
+   "diff": "MAS",
+   "score": 1007908,
+   "lamp": "FC",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "Synthesis.",
+   "diff": "MAS",
+   "score": 1006665,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "Cult future",
+   "diff": "MAS",
+   "score": 1006671,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "Crimson Phoenix",
+   "diff": "MAS",
+   "score": 1007781,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "Alea jacta est!",
+   "diff": "MAS",
+   "score": 1007633,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "Oracle",
+   "diff": "MAS",
+   "score": 1007647,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "ずんずんサファリ",
+   "diff": "MAS",
+   "score": 1007652,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "腐れ外道とチョコレゐト",
+   "diff": "ULT",
+   "score": 1007666,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "初音天地開闢神話",
+   "diff": "MAS",
+   "score": 1007668,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "DEvourER",
+   "diff": "MAS",
+   "score": 1007588,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "Stargazing Dreamer",
+   "diff": "MAS",
+   "score": 1006957,
+   "lamp": "",
+   "screenshot_const": 14.9
+  },
+  {
+   "title": "最終鬼畜妹フランドール・S (Chroma Remix)",
+   "diff": "MAS",
+   "score": 1006386,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "雷切-RAIKIRI-",
+   "diff": "MAS",
+   "score": 1006828,
+   "lamp": "FC",
+   "screenshot_const": 14.9
+  },
+  {
+   "title": "渦状銀河のシンフォニエッタ",
+   "diff": "MAS",
+   "score": 1006258,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "エータ・ベータ・イータ",
+   "diff": "MAS",
+   "score": 1007153,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "ouroboros -twin stroke of the end-",
+   "diff": "MAS",
+   "score": 1007171,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "deadeye",
+   "diff": "MAS",
+   "score": 1007894,
+   "lamp": "",
+   "screenshot_const": 14.7
+  },
+  {
+   "title": "創 -汝ら新世界へ歩む者なり-",
+   "diff": "EXP",
+   "score": 1007145,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "Nhelv",
+   "diff": "MAS",
+   "score": 1007675,
+   "lamp": "",
+   "screenshot_const": 14.7
+  },
+  {
+   "title": "MARENOL",
+   "diff": "MAS",
+   "score": 1006021,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "Last Celebration",
+   "diff": "MAS",
+   "score": 1007500,
+   "lamp": "",
+   "screenshot_const": 14.7
+  },
+  {
+   "title": "〚盲従〛 ～Fantasia Sonata Flower",
+   "diff": "MAS",
+   "score": 1007543,
+   "lamp": "",
+   "screenshot_const": 14.7
+  },
+  {
+   "title": "Galaxy Blaster",
+   "diff": "MAS",
+   "score": 1007560,
+   "lamp": "",
+   "screenshot_const": 14.7
+  },
+  {
+   "title": "Titania",
+   "diff": "MAS",
+   "score": 1006470,
+   "lamp": "",
+   "screenshot_const": 14.9
+  },
+  {
+   "title": "Malleus Maleficarum",
+   "diff": "MAS",
+   "score": 1006983,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "THE TRiANGLE",
+   "diff": "MAS",
+   "score": 1007763,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "ALTER EGO",
+   "diff": "MAS",
+   "score": 1007458,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "愛と煩悩と輪廻と常識の極彩世界",
+   "diff": "MAS",
+   "score": 1007195,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "glory MAX -to the MAXimum-",
+   "diff": "MAS",
+   "score": 1008791,
+   "lamp": "FC",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "All Over Again",
+   "diff": "MAS",
+   "score": 1008531,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "Re:Still",
+   "diff": "MAS",
+   "score": 1006986,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "Marigold",
+   "diff": "MAS",
+   "score": 1005685,
+   "lamp": "FC",
+   "screenshot_const": 15.2
+  },
+  {
+   "title": "Melodiniq",
+   "diff": "EXP",
+   "score": 1006919,
+   "lamp": "",
+   "screenshot_const": 14.9
+  },
+  {
+   "title": "Reverie ft. xia",
+   "diff": "MAS",
+   "score": 1008395,
+   "lamp": "FC",
+   "screenshot_const": 14.7
+  },
+  {
+   "title": "MORNINGLOOM",
+   "diff": "MAS",
+   "score": 1009303,
+   "lamp": "",
+   "screenshot_const": 14.6
+  },
+  {
+   "title": "Ré：Ré",
+   "diff": "MAS",
+   "score": 1006121,
+   "lamp": "",
+   "screenshot_const": 15.0
+  },
+  {
+   "title": "当たり前田の小野美苗",
+   "diff": "MAS",
+   "score": 1007131,
+   "lamp": "",
+   "screenshot_const": 14.8
+  },
+  {
+   "title": "BIRTH",
+   "diff": "MAS",
+   "score": 1007618,
+   "lamp": "",
+   "screenshot_const": 14.7
+  },
+  {
+   "title": "聖者の息吹",
+   "diff": "MAS",
+   "score": 1008933,
+   "lamp": "FC",
+   "screenshot_const": 14.5
+  },
+  {
+   "title": "キャンディークッキーチョコレート",
+   "diff": "ULT",
+   "score": 1008076,
+   "lamp": "",
+   "screenshot_const": 14.5
+  },
+  {
+   "title": "☆をつなぐシュトラール",
+   "diff": "MAS",
+   "score": 1009077,
+   "lamp": "",
+   "screenshot_const": 14.4
+  },
+  {
+   "title": "Amatsu",
+   "diff": "MAS",
+   "score": 1007711,
+   "lamp": "",
+   "screenshot_const": 14.5
+  },
+  {
+   "title": "μ3",
+   "diff": "EXP",
+   "score": 1008641,
+   "lamp": "",
+   "screenshot_const": 14.4
+  },
+  {
+   "title": "ARAIS",
+   "diff": "MAS",
+   "score": 1004016,
+   "lamp": "",
+   "screenshot_const": 15.1
+  },
+  {
+   "title": "月葬",
+   "diff": "MAS",
+   "score": 999251,
+   "lamp": "",
+   "screenshot_const": 15.5
+  }
+ ]
+}
