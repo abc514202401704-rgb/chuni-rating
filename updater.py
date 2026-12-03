@@ -119,7 +119,9 @@ def last_updated() -> datetime | None:
     if not ts:
         return None
     t = datetime.fromisoformat(ts)
-    return t if t.tzinfo else t.astimezone()  # 舊檔案沒記時區，當成這台電腦的時區
+    # 舊檔案沒記時區：那些都是在台灣的電腦上產生的，當成台灣時間
+    # （不能用「這台電腦的時區」，雲端伺服器是 UTC，會差 8 小時）
+    return t if t.tzinfo else t.replace(tzinfo=TAIWAN)
 
 
 def last_updated_text() -> str:
