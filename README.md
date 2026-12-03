@@ -34,7 +34,8 @@
 ## 資料
 
 - `data/constants.json`：定數表（Mate，6,958 個譜面），來源：chunisupport（[Qman11010101/constant-table](https://github.com/Qman11010101/constant-table) 的定數表網頁也是用這份產生的）
-- 查分器平常只讀本機檔案、不會上網；要更新資料，到「設定」頁按「🔄 更新歌曲資料」，或執行 `py tools/build_constants.py`
+- 在自己電腦跑時只讀本機檔案、不會上網；要更新資料，到「設定」頁按「🔄 更新歌曲資料」，或執行 `py tools/build_constants.py`
+- 雲端版（Streamlit Cloud）每天自動同步一次：有人打開網頁、資料超過一天沒更新時，自動下載最新的
 - `data/song_info.json`：每首歌的版本與國際版收錄狀況，來源：[zvuc/otoge-db](https://github.com/zvuc/otoge-db)
 - 新曲（N20）判斷：預設是「設定」頁選的目前版本（Mate）加入的歌；`data/new_songs.txt` 有填的話以它為準
 - 國際版歌單：優先用書籤從官網抓到的歌單；沒有時用 otoge-db 的紀錄（otoge-db 的國際版資料可能比實際慢）

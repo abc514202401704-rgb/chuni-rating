@@ -28,9 +28,13 @@ def ignore(_dir, names):
 
 
 def main():
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir()
+    # 清空舊的內容（只刪裡面的東西，資料夾本身留著，這樣就算檔案總管開著這個資料夾也不會失敗）
+    OUT.mkdir(exist_ok=True)
+    for old in OUT.iterdir():
+        if old.is_dir():
+            shutil.rmtree(old)
+        else:
+            old.unlink()
     for name in INCLUDE:
         src = ROOT / name
         if src.is_dir():

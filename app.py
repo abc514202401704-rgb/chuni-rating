@@ -6,6 +6,8 @@ app.py — 中二節奏查分器（網頁介面）
 或直接雙擊 run.bat
 """
 import json
+import threading
+import time
 
 import altair as alt
 import pandas as pd
@@ -70,6 +72,39 @@ def save_new_songs(text: str):
         st.session_state["new_songs"] = text
     else:
         storage.NEW_SONGS.write_text(text, encoding="utf-8")
+
+
+# ------------------------------------------------------------
+# 雲端版：每天自動同步一次最新的定數表和版本資料
+#   有人打開網頁時，如果資料超過一天沒更新，就自動下載（大約 10 秒）。
+#   伺服器重開後檔案會回到 GitHub 上的舊版，也會因為「太舊」而自動再抓一次。
+# ------------------------------------------------------------
+@st.cache_resource
+def auto_update_state() -> dict:
+    # 整台伺服器共用一份：同時有很多人打開時，只讓一個人去下載
+    return {"lock": threading.Lock(), "last_try": 0.0}
+
+
+def auto_update():
+    state = auto_update_state()
+    if not updater.is_stale():
+        return
+    if time.time() - state["last_try"] < 3600:  # 剛剛失敗過的話，一小時內不要再試，免得每次點按鈕都卡住
+        return
+    if not state["lock"].acquire(blocking=False):  # 別人正在下載
+        return
+    try:
+        state["last_try"] = time.time()
+        with st.spinner("正在同步最新的定數表（每天一次，大約 10 秒）…"):
+            updater.update_all()
+    except Exception as e:
+        print("自動更新失敗，繼續使用原本的資料：", e)  # 只記在伺服器記錄裡，不打擾使用者
+    finally:
+        state["lock"].release()
+
+
+if storage.CLOUD:
+    auto_update()
 
 
 def fmt_score(s: int | None) -> str:
@@ -406,13 +441,12 @@ with tabs[5]:
         st.rerun()  # 新曲清單是快取的一部分，重跑一次就會用新清單算
 
     st.subheader("歌曲資料（定數表、版本）")
-    info = storage.read_json(storage.SONG_INFO, {})
-    last = info.get("updated_at", "").replace("T", " ") or "還沒用按鈕更新過"
-    st.write(f"目前載入 {len(table.charts):,} 個譜面。上次更新：{last}")
+    st.write(f"目前載入 {len(table.charts):,} 個譜面。上次更新：{updater.last_updated_text()}")
     if storage.CLOUD:
-        st.caption("雲端版：按下更新後，所有使用者都會用到新資料；但伺服器重新啟動時，會回到 GitHub 上的那一版。")
-    st.caption("查分器平常只讀電腦裡的檔案，不會自己上網。按下面的按鈕才會下載最新資料：\n"
-               "定數表來自 chunisupport（constant-table 用的同一份），"
+        st.caption("雲端版每天會自動同步一次最新資料，也可以按下面的按鈕立刻更新（所有使用者都會用到新資料）。")
+    else:
+        st.caption("查分器平常只讀電腦裡的檔案，不會自己上網。按下面的按鈕才會下載最新資料。")
+    st.caption("定數表來自 chunisupport（constant-table 用的同一份），"
                "版本與國際版收錄來自 [otoge-db](https://github.com/zvuc/otoge-db)。"
                "國際版歌單會優先使用書籤從官網抓到的歌單，比 otoge-db 更準。")
     if st.button("🔄 更新歌曲資料（需要網路）"):
@@ -422,7 +456,7 @@ with tabs[5]:
             except Exception as e:
                 st.error(f"更新失敗，繼續使用原本的資料。原因：{e}")
             else:
-                st.cache_resource.clear()
+                load_table.clear()  # 只清定數表的快取（自動更新的狀態要留著）
                 st.session_state["update_summary"] = summary
                 st.rerun()  # 重新整理，讓新資料生效
 

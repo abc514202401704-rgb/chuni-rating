@@ -11,7 +11,7 @@ updater.py — 從網路下載最新的歌曲資料（設定頁的「更新歌�
 import json
 import unicodedata
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 import storage
 
@@ -98,7 +98,8 @@ def update_all() -> dict:
 
     old = storage.read_json(storage.CONSTANTS, [])
     summary = diff_constants(old, constants)
-    song_info["updated_at"] = datetime.now().isoformat(timespec="seconds")
+    # 記錄時區，雲端伺服器（UTC）和台灣的電腦算出來的時間才不會差 8 小時
+    song_info["updated_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
 
     storage.write_json(storage.CONSTANTS, constants)
     storage.write_json(storage.SONG_INFO, song_info)
@@ -106,3 +107,27 @@ def update_all() -> dict:
     summary["songs"] = len(song_info["songs"])
     summary["latest_version"] = song_info["versions"][-1] if song_info["versions"] else ""
     return summary
+
+
+# ---------- 上次更新是什麼時候 ----------
+TAIWAN = timezone(timedelta(hours=8))
+
+
+def last_updated() -> datetime | None:
+    """讀 song_info.json 裡的更新時間；沒有就回傳 None。"""
+    ts = storage.read_json(storage.SONG_INFO, {}).get("updated_at")
+    if not ts:
+        return None
+    t = datetime.fromisoformat(ts)
+    return t if t.tzinfo else t.astimezone()  # 舊檔案沒記時區，當成這台電腦的時區
+
+
+def last_updated_text() -> str:
+    t = last_updated()
+    return t.astimezone(TAIWAN).strftime("%Y-%m-%d %H:%M（台灣時間）") if t else "還沒更新過"
+
+
+def is_stale(max_age: timedelta = timedelta(days=1)) -> bool:
+    """資料是不是超過 max_age 沒更新了。"""
+    t = last_updated()
+    return t is None or datetime.now(timezone.utc) - t > max_age
