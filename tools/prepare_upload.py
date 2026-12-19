@@ -16,6 +16,7 @@ OUT = ROOT / "github_upload"
 # 要放上去的東西（資料夾會整個複製）
 INCLUDE = [
     "app.py", "models.py", "rating.py", "algorithms.py", "analysis.py", "storage.py", "updater.py",
+    "data_structures.py", "planner.py", "benchmark.py",
     "requirements.txt", "README.md", "DEPLOY.md", "run.bat", ".gitignore",
     ".streamlit", "bookmarklet", "data", "tests", "tools",
 ]

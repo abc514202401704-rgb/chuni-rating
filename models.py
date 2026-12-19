@@ -11,7 +11,8 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-from algorithms import binary_search_titles, merge_sort
+from algorithms import binary_search_titles
+from data_structures import top_k
 from rating import grade, single_rating_x100
 
 DIFFS = ["BAS", "ADV", "EXP", "MAS", "ULT"]
@@ -81,7 +82,7 @@ class ConstantTable:
         self.versions = versions or []  # 由舊到新的版本名稱
         self.new_rule = new_rule        # 說明「新曲」是怎麼判斷的，顯示在網頁上
         self._index = {(normalize(c.title), c.diff): c for c in charts}
-        # 排序好的歌名清單，給「打字搜尋」用
+        # 排序好的歌名清單，給二分搜尋用
         self.sorted_keys = sorted({normalize(c.title) for c in charts})
 
     @classmethod
@@ -123,8 +124,9 @@ class ConstantTable:
         chart = self._index.get((key, diff))
         if chart:
             return chart
-        # 用二分搜尋（講義第 8 章）在排序好的歌名裡找「以 key 開頭」的歌，
-        # 只要 O(log n)，不用把 1,700 多首歌一首一首比對
+        # 用二分搜尋（講義第 8 章）在排序好的歌名裡找「以 key 開頭」的歌，O(m log n)。
+        # 我們也試過字典樹（data_structures.Trie），但實測在 1,700 首歌時二分搜尋比較快，
+        # 比較見「效能分析」分頁
         titles = binary_search_titles(self.sorted_keys, key) if key else []
         candidates = [self._index[(t, diff)] for t in titles if (t, diff) in self._index]
         if len(candidates) == 1:
@@ -184,14 +186,17 @@ class Player:
 
     # ---------- Rating 計算 ----------
     def best_frame(self) -> list[Score]:
-        """舊曲最佳 30（B30）：用自己寫的合併排序，由高到低取前 30 個。"""
+        """
+        舊曲最佳 30（B30）：用最小堆積取前 30 名，O(n log 30)。
+        （不用把全部成績排序，排序是 O(n log n)，比較見「效能分析」分頁）
+        """
         old = [s for s in self.scores if not s.chart.is_new]
-        return merge_sort(old, key=lambda s: s.rating_x100, reverse=True)[:BEST_COUNT]
+        return top_k(old, BEST_COUNT, key=lambda s: s.rating_x100)
 
     def new_frame(self) -> list[Score]:
-        """新曲最佳 20（N20）。"""
+        """新曲最佳 20（N20），做法同上。"""
         new = [s for s in self.scores if s.chart.is_new]
-        return merge_sort(new, key=lambda s: s.rating_x100, reverse=True)[:NEW_COUNT]
+        return top_k(new, NEW_COUNT, key=lambda s: s.rating_x100)
 
     @staticmethod
     def total_from_frames(best_x100: list[int], new_x100: list[int]) -> float:

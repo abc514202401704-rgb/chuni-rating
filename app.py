@@ -6,6 +6,7 @@ app.py — 中二節奏查分器（網頁介面）
 或直接雙擊 run.bat
 """
 import json
+from math import comb
 import threading
 import time
 
@@ -14,9 +15,11 @@ import pandas as pd
 import streamlit as st
 
 import storage
+import benchmark
 import updater
 from analysis import RatingContext, recommendations, score_to_enter_frame, target_table
 from models import DIFF_NAMES, DIFFS, ConstantTable, Player
+from planner import make_plans
 from rating import GRADES, score_needed, single_rating
 
 st.set_page_config(page_title="中二節奏查分器", page_icon="🎵", layout="wide")
@@ -195,7 +198,8 @@ else:
     player = Player.from_export(raw, table)
     ctx = RatingContext(player)
 
-tabs = st.tabs(["📊 總覽", "📋 歌曲 / 成績","🎯 目標分數", "💡 推分建議", "📈 歷史走勢", "📥 匯入說明 / 設定"])
+tabs = st.tabs(["📊 總覽", "📋 歌曲 / 成績", "🎯 目標分數", "💡 推分建議", "🧭 推分計畫",
+                "📈 歷史走勢", "⏱️ 效能分析", "📥 匯入說明 / 設定"])
 
 # ------------------------------------------------------------
 # 1. 總覽
@@ -356,16 +360,68 @@ with tabs[3]:
         if recs:
             rdf = pd.DataFrame(recs[:50])
             rdf["目前分數"] = rdf["目前分數"].map(fmt_score)
-            rdf["進框所需分數"] = rdf["進框所需分數"].map(lambda s: "已在框內" if s is None else f"{s:,}")
+            # 已在框內的歌沒有「進框所需分數」（None）。pandas 會把 None 變成 NaN、整數變成小數，
+            # 所以要用 pd.isna 判斷，再轉回整數顯示
+            rdf["進框所需分數"] = rdf["進框所需分數"].map(
+                lambda s: "已在框內" if pd.isna(s) else f"{int(s):,}")
             st.dataframe(style_diff(rdf).format({"打到目標後 Rating +": "+{:.4f}", "定數": "{:.1f}"}),
                          hide_index=True, width="stretch", height=650)
         else:
             st.info("目前沒有可以讓 Rating 上升的譜面，換個條件試試看。")
 
 # ------------------------------------------------------------
-# 5. 歷史走勢
+# 5. 推分計畫：如果只推 K 首，推哪幾首最划算？（貪婪法 vs 窮舉法）
 # ------------------------------------------------------------
 with tabs[4]:
+    if player:
+        st.write("如果這陣子只打算推 **K 首**，推哪幾首能讓總 Rating 漲最多？"
+                 "同時推好幾首時，歌和歌之間會互相搶框內的位置，所以不能直接拿「推分建議」的前 K 名。")
+        c1, c2, c3, c4 = st.columns(4)
+        k = c1.slider("要推幾首（K）", 1, 6, 3, key="plan_k")
+        plan_goal_name = c2.selectbox("目標評價", ["SS+", "SSS", "SSS+"], index=1, key="plan_goal")
+        plan_goal = dict((n, s) for s, n in GRADES)[plan_goal_name]
+        plan_played = c3.checkbox("只看玩過的歌", value=True, key="plan_played")
+        plan_min = c4.number_input("最低定數", 1.0, 16.0, 13.0, 0.1, key="plan_min")
+
+        base, candidates, plans = make_plans(ctx, table, k, plan_goal, region, plan_played, plan_min)
+        if not candidates:
+            st.info("沒有可以讓 Rating 上升的譜面，換個條件試試看。")
+        else:
+            best = plans["greedy"]
+            m1, m2, m3 = st.columns(3)
+            m1.metric("目前 Rating", f"{base:.4f}")
+            m2.metric(f"推完這 {len(best['charts'])} 首後", f"{best['rating']:.4f}",
+                      f"{best['rating'] - base:+.4f}")
+            m3.metric("總共要多打的分數", f"{best['points']:,}")
+
+            st.subheader("建議推這幾首（貪婪法）")
+            plan_rows = []
+            for i, c in enumerate(best["charts"], 1):
+                cur = ctx.current_score(c)
+                plan_rows.append({"順序": i, "歌名": c.title, "難度": c.diff, "定數": c.const,
+                                  "目前分數": fmt_score(cur), "目標分數": f"{plan_goal:,}",
+                                  "還差": f"{plan_goal - cur:,}"})
+            st.dataframe(style_diff(pd.DataFrame(plan_rows)).format({"定數": "{:.1f}"}),
+                         hide_index=True, width="stretch")
+
+            st.subheader("三種做法比較")
+            names = {"naive": "直接取前 K 名", "greedy": "貪婪法", "exhaustive": "窮舉法（前 15 名候選）"}
+            cmp_rows = [{"做法": names[n], "推完後 Rating": r["rating"], "漲幅": r["rating"] - base,
+                         "試算次數": r["evaluations"], "花費時間（毫秒）": r["seconds"] * 1000,
+                         "選到的歌": "、".join(c.title for c in r["charts"])}
+                        for n, r in plans.items()]
+            st.dataframe(pd.DataFrame(cmp_rows).style.format({
+                "推完後 Rating": "{:.4f}", "漲幅": "{:+.4f}", "花費時間（毫秒）": "{:.1f}"}),
+                hide_index=True, width="stretch")
+            st.caption(f"候選譜面共 {len(candidates)} 個。直接取前 K 名最快，但沒考慮歌和歌互相搶位置；"
+                       "窮舉法保證最好，但組合數是 C(M, K)，M 一大就算不完"
+                       f"（例如 {len(candidates)} 個選 {k} 個有 {comb(len(candidates), k):,} 種組合）；"
+                       "貪婪法每輪重算一次，在實測中都和窮舉法一樣好。")
+
+# ------------------------------------------------------------
+# 6. 歷史走勢
+# ------------------------------------------------------------
+with tabs[5]:
     if use_sample:
         history = storage.read_json(storage.SAMPLE_HISTORY, [])
     else:
@@ -403,9 +459,49 @@ with tabs[4]:
                      hide_index=True)
 
 # ------------------------------------------------------------
-# 6. 匯入說明 / 設定
+# 7. 效能分析：實際量測不同資料結構與演算法
 # ------------------------------------------------------------
-with tabs[5]:
+with tabs[6]:
+    st.write("實際量測程式裡用到的資料結構與演算法，並和其他做法比較。按下按鈕開始（約 1 秒）。")
+    if st.button("▶️ 開始量測"):
+        st.session_state["bench"] = {
+            "cmp": benchmark.count_comparisons(),
+            "time": benchmark.bench_top_k(),
+            "prefix": benchmark.bench_prefix_by_length(table.sorted_keys),
+            "exact": benchmark.bench_exact_lookup(table.sorted_keys),
+        }
+    bench = st.session_state.get("bench")
+    if bench:
+        def line_chart(rows, y, title, log=False):
+            df = pd.DataFrame(rows)
+            scale = alt.Scale(type="log") if log else alt.Scale()
+            x_field = "n:Q" if "n" in df else "字數:O"
+            return alt.Chart(df, title=title).mark_line(point=True).encode(
+                x=alt.X(x_field), y=alt.Y(f"{y}:Q", scale=scale),
+                color=alt.Color("方法:N", scale=alt.Scale(range=["#4c9aff", "#f2994a", "#3fb950"])),
+                tooltip=list(df.columns))
+
+        st.subheader("① 挑出 B30：排序 vs 最小堆積")
+        a, b = st.columns(2)
+        a.altair_chart(line_chart(bench["cmp"], "比較次數", "比較次數（只跟演算法有關）"), width="stretch")
+        b.altair_chart(line_chart(bench["time"], "毫秒", "實際時間（毫秒，對數刻度）", log=True), width="stretch")
+        st.caption("比較次數：合併排序和內建 sorted 的線幾乎重疊（都是 O(n log n)）；堆積只要 O(n log k)，資料越多差距越大。實際時間：Python 內建 sorted 是用 C 寫的，"
+                   "所以雖然比較次數差不多，卻比我們自己用 Python 寫的快很多。")
+
+        st.subheader("② 用歌名開頭找歌：二分搜尋 vs 字典樹")
+        st.altair_chart(line_chart(bench["prefix"], "每次查詢（微秒）", "搜尋字串長度 vs 每次查詢時間"),
+                        width="stretch")
+        st.caption("字典樹要走完整棵子樹，只打 1～2 個字時子樹很大，所以比較慢；"
+                   "在我們 1,700 首歌的規模下，二分搜尋都比較快，所以程式裡採用二分搜尋。")
+
+        st.subheader("③ 用完整歌名查譜面：串列 vs 字典（雜湊表）")
+        st.dataframe(pd.DataFrame(bench["exact"]).style.format({"每次查詢（微秒）": "{:.2f}"}),
+                     hide_index=True)
+
+# ------------------------------------------------------------
+# 8. 匯入說明 / 設定
+# ------------------------------------------------------------
+with tabs[7]:
     st.subheader("怎麼匯出成績")
     st.markdown("""
 1. 複製下面這一長串程式碼。
